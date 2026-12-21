@@ -1,0 +1,29 @@
+================================================================================
+GROWTOPIA 5.63 - TILE FLAG BITMASKS
+================================================================================
+Total unique TILE_FLAG_* identifiers: 16
+
+================================================================================
+TILE FLAG BITMASKS (16)
+================================================================================
+
+TILE_FLAG_BG_IS_ON             - Background is active/on
+TILE_FLAG_FG_ALT_MODE          - Foreground alternate mode
+TILE_FLAG_FLIPPED_X            - Tile flipped horizontally
+TILE_FLAG_GLUED                - Tile is glued
+TILE_FLAG_HAS_EXTRA_DATA       - Tile has extra data
+TILE_FLAG_HAS_PARENT           - Tile has parent
+TILE_FLAG_IS_ON                - Tile is active/on
+TILE_FLAG_IS_OPEN_TO_PUBLIC    - World lock is open to public
+TILE_FLAG_IS_SEEDLING          - Tree is seedling
+TILE_FLAG_IS_WET               - Tile is wet
+TILE_FLAG_ON_FIRE              - Tile is on fire
+TILE_FLAG_PAINTED_BLUE         - Tile painted blue
+TILE_FLAG_PAINTED_GREEN        - Tile painted green
+TILE_FLAG_PAINTED_RED          - Tile painted red
+TILE_FLAG_WAS_SPLICED          - Tree was spliced
+TILE_FLAG_WILL_SPAWN_SEEDS_TOO - Tree will spawn seeds too
+
+================================================================================
+END OF FILE
+================================================================================

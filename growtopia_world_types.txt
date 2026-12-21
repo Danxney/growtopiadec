@@ -1,0 +1,45 @@
+================================================================================
+GROWTOPIA 5.63 - WORLD TYPES
+================================================================================
+Total unique WORLD_* identifiers: 24 (plus lowercase variants)
+
+================================================================================
+WORLD TYPES
+================================================================================
+
+WORLD_ARCHITECT
+WORLD_ARMOR
+WORLD_CATEGORY_ASSIGN
+WORLD_CREATE
+WORLD_CUP_WINNERS_JERSEY_2026
+WORLD_GREAVES
+WORLD_GROWSPRAY
+WORLD_HELMET
+WORLD_KEY
+WORLD_LIKE
+WORLD_LOCK
+WORLD_LOCKS
+WORLD_LOCK_BLUE
+WORLD_LOCK_GREEN
+WORLD_LOCK_NEON_SIGN
+WORLD_LOCK_PURPLE
+WORLD_LOCK_YELLOW
+WORLD_OWNER
+WORLD_OWNER_BLING
+WORLD_RANK
+WORLD_SPRAY
+WORLD_SPRY
+WORLD_TILES
+
+Lowercase variants:
+world_button
+world_lock_storage
+world_lock_storage_from_panel
+world_locks
+world_name
+world_ui
+world_version
+
+================================================================================
+END OF FILE
+================================================================================
