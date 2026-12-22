@@ -1,0 +1,33 @@
+# Your alt-svc cache. https://curl.se/docs/alt-svc.html
+# https://curl.se/docs/http-cookies.html
+Android (13624864, +pgo, +bolt, +lto, +mlgo, based on r530567e) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project 97a699bf4812a18fb657c2779f5296a4ab2694d2)
+Android (13624864, based on r530567e) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project 97a699bf4812a18fb657c2779f5296a4ab2694d2)
+Android (8490178, based on r450784d) clang version 14.0.6 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)
+Android (9352603, based on r450784d1) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)
+http://
+http:///
+http://www.growtopiagame.com/worlds/parkour.png
+https://
+https://apps.apple.com/gb/app/growtopia/id590495115
+https://gaap.ubiservices.ubi.com:12000/{version}
+https://gamecfg-mob.ubi.com/profile/
+https://gamecfg-mob.ubi.com/profile/?epoch=1
+https://growtopiagame.com/forums/
+https://growtopiagame.com/support.php
+https://keyvalue-0-prod.houston-services.ubi.com/public/get?product=com.ubisoft&key=privacy-v2
+https://keyvalue-866-prod.houston-services.ubi.com/public/
+https://legal.ubi.com/eula
+https://legal.ubi.com/eula/
+https://legal.ubi.com/privacypolicy
+https://legal.ubi.com/termsofuse
+https://play.google.com/store/apps/details?id=com.rtsoft.growtopia
+https://public-ubiservices.ubisoft.cn/{version}
+https://support.ubi.com/en-GB/Games/5847
+https://support.ubisoft.com/Cases/New?game=50003&platform=29&category=389&hidefields=all&gf=1&af=1
+https://twitter.com/growtopiagame
+https://www.60beat.com/?Click=326
+https://www.facebook.com/growtopia
+https://www.ubisoft.com/legal/documents/privacypolicy
+https://{env}public-ubiservices.ubi.com/{version}
+https://{}
+https://{}/player/age-estimate/initiate/in-game/?token={}

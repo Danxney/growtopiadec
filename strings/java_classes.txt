@@ -1,0 +1,16 @@
+com.rtsoft.growtopia
+com.rtsoft.growtopia.AgeRange
+com.rtsoft.growtopia.AppRenderer
+com.rtsoft.growtopia.AppReviewManager
+com.rtsoft.growtopia.AppsFlyerManager
+com.rtsoft.growtopia.FirebaseCloudMessageManager
+com.rtsoft.growtopia.FirebaseCrashlyticsManager
+com.rtsoft.growtopia.GoogleSignInHelper
+com.rtsoft.growtopia.HelpShiftManager
+com.rtsoft.growtopia.IronSourceManager
+com.rtsoft.growtopia.MAFManager
+com.rtsoft.growtopia.OSMessage
+com.rtsoft.growtopia.PlatformHelpers
+com.rtsoft.growtopia.UsercentricsManager
+com.rtsoft.growtopia.WebViewManager
+https://play.google.com/store/apps/details?id=com.rtsoft.growtopia
