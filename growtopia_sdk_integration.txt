@@ -1,0 +1,262 @@
+================================================================================
+GROWTOPIA 5.63 - SDK INTEGRATION DETAILS
+================================================================================
+Source: libgrowtopia.so (ARM64, stripped)
+All SDKs, managers, adapters, callbacks, and configuration found in the binary
+
+================================================================================
+1. SDK INVENTORY (12 SDKs)
+================================================================================
+
+| SDK | Manager Class | Adapter Class | Purpose |
+|-----|--------------|---------------|---------|
+| Anzu | AnzuManager | (native) | Ad SDK - banner/interstitial/rewarded ads |
+| Firebase (Crashlytics) | FirebaseCrashlyticsManager | CrashlyticsAdapterAndroid | Crash reporting & analytics |
+| Firebase (FCM) | FirebaseCloudMessageManager | FirebaseCloudMessagingAdapter | Push notifications |
+| HelpShift | HelpShiftManager | HelpshiftAdapterAndroid | Customer support / help desk |
+| IronSource | IronSourceManager | IronSourceAdapterAndroid | Ad mediation |
+| MAF | MAFManager | MAFAdapterAndroid | Ad network mediation |
+| AppsFlyer | AppsFlyerManager | AppsFlyerAdapterAndroid | Mobile attribution / marketing analytics |
+| Usercentrics | UsercentricsManager | UsercentricsAdapterAndroid | GDPR / consent management |
+| Unity | (native) | (native) | Unity engine components |
+| Tapjoy | TapjoyNetHandler | (native) | Rewarded ads / offerwall |
+| Adjust | (native) | (native) | Mobile attribution |
+| Google Play Services | (native via GAID) | (native) | Advertising ID (GAID/AAID) |
+
+================================================================================
+2. ANZU SDK (Ad SDK)
+================================================================================
+
+Manager: AnzuManager
+Version: 6.48 (from "Anzu SDK 6.48 is being initialized")
+Build path: /Users/jenkins/Workdir/workspace/SDK-Auto-Build/SDK-AUTO-BUILD-ANDROID/NativePlugin/ANDROID/
+
+Ad unit types:
+  ANZU_BLOCK
+  ANZU_BLOCK_2X3
+  ANZU_BLOCK_3X2
+  ANZU_BLOCK_8X1
+
+Channels:
+  AnzuChannel
+
+Callbacks:
+  OnImpression(EPvii)          - Ad impression callback
+  OnNewMessage(EPvPKc)         - New message callback
+  OnTextureInit(EPvii)         - Texture initialization
+  OnTextureUpdated(EPvii)      - Texture update callback
+  OnPlaybackComplete(EPvii)    - Ad playback complete
+  CustomTextureUpdateCallback  - Custom texture update
+
+Native API functions:
+  Anzu_Initialize              - Initialize SDK
+  Anzu_ApplicationActive       - App became active
+  Anzu_ApplicationQuit         - App quit
+  Anzu_MetricSet               - Set metric
+  Anzu_OnThreadAttach          - Thread attach
+  Anzu_OnThreadDetach          - Thread detach
+
+Server endpoint:
+  https://l1-1.anzu.io/        - Ad server (52.206.90.248)
+
+================================================================================
+3. FIREBASE CRASHLYTICS
+================================================================================
+
+Manager: FirebaseCrashlyticsManager
+Adapter: CrashlyticsAdapterAndroid
+
+Functions:
+  SetCustomKey(EPKc, string)   - Set custom key-value pair
+  Log(EPKc)                    - Log message
+  SetUserId(EPKc)              - Set user ID
+
+Native library: libcrashlytics.so, libcrashlytics-handler.so,
+               libcrashlytics-common.so, libcrashlytics-trampoline.so
+
+================================================================================
+4. FIREBASE CLOUD MESSAGING (FCM)
+================================================================================
+
+Manager: FirebaseCloudMessageManager
+Adapter: FirebaseCloudMessagingAdapter
+
+Callback:
+  FirebaseCloudMessageManager_onTokenUpdated - FCM token update handler
+
+Java method: com.rtsoft.growtopia.FirebaseCloudMessageManager_onTokenUpdated
+
+Purpose: Push notification registration and token management
+
+================================================================================
+5. HELPSHIFT (Customer Support)
+================================================================================
+
+Manager: HelpShiftManager
+Adapter: HelpshiftAdapterAndroid
+
+Purpose: In-app customer support, FAQ, ticket submission
+
+================================================================================
+6. IRONSOURCE (Ad Mediation)
+================================================================================
+
+Manager: IronSourceManager
+Adapter: IronSourceAdapterAndroid
+
+Callbacks:
+  onAdClosed           - Ad closed event
+  pauseAnzu            - Pause Anzu ads
+  resumeAnzu           - Resume Anzu ads
+  sendPingToServer     - Send ping to IronSource server
+
+Error:
+  IronSource_Show_Failed - Ad show failed
+
+Interaction: IronSource manages/pauses/resumes Anzu SDK ads
+
+================================================================================
+7. MAF (Ad Mediation)
+================================================================================
+
+Manager: MAFManager
+Adapter: MAFAdapterAndroid
+
+Components:
+  MafAdUnit          - Ad unit definition
+  MafExtra           - Extra ad parameters
+  MAFNetMsgHandler   - Network message handler (3 constructors)
+
+Purpose: Ad network mediation layer
+
+================================================================================
+8. APPSFLYER (Attribution / Marketing Analytics)
+================================================================================
+
+Manager: AppsFlyerManager (also AppsflyerManager)
+Adapter: AppsFlyerAdapterAndroid
+
+Callbacks:
+  nativeOnStarted - App start notification
+
+Keys:
+  Appsflyer_id    - AppsFlyer device ID
+  appsflyerinit   - Initialization flag
+
+Purpose: Mobile attribution, install tracking, marketing analytics
+
+================================================================================
+9. USERCENTRICS (GDPR / Consent Management)
+================================================================================
+
+Manager: UsercentricsManager
+Adapter: UsercentricsAdapterAndroid
+
+Callbacks:
+  InitFinish                    - Initialization complete
+  OnConsentFetchedSuccess       - Consent fetched successfully
+  OnConsentFetchedFail          - Consent fetch failed
+
+Data:
+  UsercentricsServiceInfo       - Service information structure
+
+Purpose: GDPR compliance, user consent for data processing
+
+================================================================================
+10. TAPJOY (Rewarded Ads / Offerwall)
+================================================================================
+
+Components:
+  TapjoyNetHandler    - Network handler (3 constructors)
+  TapjoyTV            - TV ads
+  TapjoyTags          - Tag system
+  TapjoyUserId        - User ID
+
+Config:
+  tapjoy_14d          - 14-day retention
+  tapjoy_3d           - 3-day retention
+
+Purpose: Rewarded advertising, offerwall, user acquisition
+
+================================================================================
+11. ADJUST (Attribution)
+================================================================================
+
+Components:
+  adjust_id           - Adjust device ID
+
+Purpose: Mobile attribution, fraud prevention
+
+================================================================================
+12. GOOGLE PLAY SERVICES (Advertising ID)
+================================================================================
+
+Key: GAID (Google Advertising ID)
+Key: advertisingId
+
+Purpose: Advertising identifier for personalized ads
+
+================================================================================
+13. MANAGER CLASSES (16 total)
+================================================================================
+
+| Manager | Responsibility |
+|---------|---------------|
+| AgeRange | Age range classification |
+| AppRenderer | App rendering |
+| AppReviewManager | App store review prompts |
+| AppsFlyerManager | Attribution |
+| AppsflyerManager | (duplicate) |
+| FirebaseCloudMessageManager | Push notifications |
+| FirebaseCrashlyticsManager | Crash reporting |
+| GoogleSignInHelper | Google authentication |
+| HelpShiftManager | Customer support |
+| IronSourceManager | Ad mediation |
+| MAFManager | Ad mediation |
+| NativeAppInterface | Native app interface |
+| OSMessage | OS-level messaging |
+| PlatformHelpers | Platform utility helpers |
+| UsercentricsManager | Consent management |
+| WebViewManager | WebView management |
+
+================================================================================
+14. NATIVE APP INTERFACE
+================================================================================
+
+| Component | Purpose |
+|-----------|---------|
+| NativeAppInterface_OnDeepLinkProcess | Handle deep links |
+| NativeAppReview | App review integration |
+
+================================================================================
+15. SDK VERSION NUMBERS FOUND
+================================================================================
+
+1.2.0, 1.2.12, 1.2.8, 10.2.0, 127.0.0, 14.0.6, 14.0.7,
+19.0.1, 3.51.1, 3.7.9, 5.4.7, 7.75.0
+
+================================================================================
+16. SDK INTERACTION MAP
+================================================================================
+
+IronSourceManager <-> AnzuSDK
+  (pauseAnzu / resumeAnzu / sendPingToServer)
+
+FirebaseCloudMessageManager <-> Firebase
+  (onTokenUpdated for push registration)
+
+UsercentricsManager <-> GDPR consent
+  (InitFinish / OnConsentFetchedSuccess/Fail)
+
+AppsFlyerManager <-> Attribution
+  (nativeOnStarted / appsflyerid)
+
+MAFManager <-> Ad mediation
+  (MAFNetMsgHandler for network messages)
+
+TapjoyNetHandler <-> Rewarded ads
+  (TapjoyTV, TapjoyTags, TapjoyUserId)
+
+================================================================================
+END OF FILE
+================================================================================
