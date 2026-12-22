@@ -1,0 +1,148 @@
+================================================================================
+GROWTOPIA 5.63 - ANTI-CHEAT & INTEGRITY ANALYSIS
+================================================================================
+Source: libgrowtopia.so (ARM64, stripped)
+Ubisoft Connect SDK: ubiservices_cpp-2022.Release.91
+OpenSSL: bundled (version strings present in binary)
+
+================================================================================
+1. INTEGRITY CHECK PACKETS
+================================================================================
+
+The game client uses two dedicated network packets for app integrity verification:
+
+NET_GAME_PACKET_APP_CHECK_RESPONSE   (file offset 0x6dc76e)
+NET_GAME_PACKET_APP_INTEGRITY_FAIL   (file offset 0x772ace)
+
+These are part of the 42 NET_GAME_PACKET_* types and are used by the server
+to verify the client app's integrity and respond to failed checks.
+
+Packet handler code references:
+- APP_CHECK_RESPONSE loaded at code offset 0x1092654 (adrp x0, 0x76c000; add x0, x0, #0x76e)
+- APP_INTEGRITY_FAIL loaded at code offset 0x10c9fc8 (adrp x9, 0x772000; add x9, x9, #0xace)
+- Additional APP_INTEGRITY_FAIL references at 0x10d1230 and 0x128220c
+
+================================================================================
+2. INTEGRITY CHECK FUNCTION
+================================================================================
+
+String "integrity_check" found at file offset 0x6e5752.
+
+This function is part of the app integrity verification system, likely called
+during login or periodically during gameplay to verify the client has not been
+modified.
+
+================================================================================
+3. SSL CERTIFICATE PINNING & VERIFICATION
+================================================================================
+
+The game implements certificate pinning for secure connections:
+
+SSL certificate validation failure (pinning). Error number:  (0x73139d)
+SSL Certificate Required                                        (0x6f2744)
+SSL Certificate Error                                           (0x711d54)
+SSL certificate problem: %s                                     (0x71fbdb)
+SSL certificate issuer check ok (%s)                            (0x6fa4d8)
+SSL certificate verify ok.                                      (0x796a36)
+SSL certificate verify result: %s (%ld), continuing anyway.     (0x7844ba)
+SSL certificate status: %s (%d)                                 (0x700775)
+CERTIFICATE REQUEST                                             (0x6e2341)
+TS_RESP_verify_signature                                        (0x707947)
+
+This indicates the game pins server certificates and will refuse connections
+if the certificate does not match the expected pin, preventing MITM attacks.
+
+================================================================================
+4. CRYPTOGRAPHIC ALGORITHMS
+================================================================================
+
+Encryption / HMAC algorithms found in the binary:
+
+  aes-256-cbc-hmac-sha256   (0x6e221c)
+  aes-128-cbc-hmac-sha256   (0x6f4b9d)
+  hmac-sha3-512             (0x6e22a1)
+  hmac                      (0x6e8196)
+  HMAC routines             (0x6ee237)
+  OpenSSL HMAC method       (0x700e1d)
+  EVP_PKEY_get0_hmac        (0x70747a)
+  RC4-HMAC-MD5              (0x6fffcb)
+  AES-256-CTR               (0x6e81cb)
+  AES-256-CFB1              (0x6e218d)
+  AES-128-OFB               (0x6e20d3)
+  AES-256-ECB               (0x6e80ce)
+
+Authorization header format (AWS v4 signing):
+  Authorization: %s4-HMAC-SHA256 Credential=%s/%s, SignedHeaders=%s, Signature=%s  (0x6edc9b)
+
+This suggests the game signs API requests with HMAC-SHA256, likely for
+request integrity and anti-replay protection.
+
+================================================================================
+5. DEBUG / ROOT DETECTION INDICATORS
+================================================================================
+
+Strings indicating debug and root detection capabilities:
+
+  Debug                                    (0x795346)
+  DebugInfo                                (0x77f4a2)
+  Debug our games                          (0x78e3c7)
+  =(debug command)                         (0x70b78e)
+  bgfx::isDebug                            (0x1ca6e9)
+
+The presence of debug-related strings suggests the game may check for debug
+builds, attached debuggers, or rooted devices, though specific detection
+functions were not isolated in string form.
+
+================================================================================
+6. PACKET HANDLER CODE PATTERNS
+================================================================================
+
+APP_CHECK_RESPONSE handler (around 0x1092654):
+- Loads the APP_CHECK_RESPONSE string
+- Constructs a response string via std::string::append
+- Uses string comparison (tbz w8, #0x0) for conditional logic
+- Likely sends integrity check response to server
+
+APP_INTEGRITY_FAIL handler (around 0x10c9fc8):
+- Loads the APP_INTEGRITY_FAIL string
+- Constructs failure response packet
+- Multiple reference points (0x10c9fc8, 0x10d1230, 0x1282204, 0x128fea8)
+- Suggests integrity failure can be triggered from multiple code paths
+
+================================================================================
+7. NO SIGNATURES DETECTED
+================================================================================
+
+String "no signatures on data" (0x70dd33) suggests the game checks for
+cryptographic signatures on data packages and fails integrity checks when
+signatures are missing or invalid.
+
+================================================================================
+8. ANTI-CHEAT SUMMARY
+================================================================================
+
+Layer 1: Packet-level integrity
+  - APP_CHECK_RESPONSE / APP_INTEGRITY_FAIL packets for client-server
+    integrity verification
+
+Layer 2: Certificate pinning
+  - SSL certificate pinning to prevent MITM attacks
+  - Certificate issuer verification
+  - Certificate transparency checks
+
+Layer 3: Cryptographic signing
+  - HMAC-SHA256, HMAC-SHA3-512 for request signing
+  - AES-256-CBC-HMAC-SHA256, AES-128-CBC-HMAC-SHA256 for data encryption
+  - AWS v4-style request signing
+
+Layer 4: Debug/root detection
+  - Debug build detection strings present
+  - Certificate transparency enforcement
+
+No explicit root detection (/su, Magisk, Xposed, Frida) strings were found
+in the binary, suggesting root detection may be handled server-side or
+through the Ubisoft Connect SDK rather than native client checks.
+
+================================================================================
+END OF FILE
+================================================================================
