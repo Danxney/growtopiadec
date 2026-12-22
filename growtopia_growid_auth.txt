@@ -1,0 +1,156 @@
+================================================================================
+GROWTOPIA 5.63 - GROWID AUTHENTICATION FLOW ANALYSIS
+================================================================================
+Source: libgrowtopia.so (ARM64, stripped)
+Ubisoft Connect SDK: ubiservices_cpp-2022.Release.91
+
+================================================================================
+1. AUTHENTICATION ENDPOINTS
+================================================================================
+
+| Endpoint | Purpose |
+|----------|---------|
+| /player/login/dashboard | GrowID login dashboard - main login endpoint |
+| player/growid/checktoken | GrowID token validation / check |
+| https://{}/player/age-estimate/initiate/in-game/?token={} | Age estimation with token (child safety) |
+
+All three endpoints are constructed as strings and passed to HTTP request functions.
+
+================================================================================
+2. AUTHENTICATION ARCHITECTURE
+================================================================================
+
+The game uses Ubisoft Connect (ubiservices_cpp-2022.Release.91) client SDK for
+all authentication, session management, and account services.
+
+================================================================================
+3. LOGIN JOB CHAIN (ubiservices)
+================================================================================
+
+JobLogin - Primary authentication job
+  ├── startPreLoginTask()       - Pre-login initialization
+  ├── performLogin()            - Execute login request
+  ├── unlinkMobileUser          - Unlink mobile user account
+  ├── checkUniqueProfileId      - Verify unique profile ID
+  ├── reportDeleteSession       - Report session deletion
+  ├── applyDynamicUpdates       - Apply post-login updates
+  ├── processPostLogin          - Process post-login data
+  ├── requestSessionInfo        - Request session information
+  └── reportOutcome             - Report login outcome
+
+JobPostLogin - Post-login processing
+  ├── updateMobileUserInfo      - Update mobile user data
+  └── requestSecondaryStoreInventoryRulesExecution - Store inventory rules
+
+JobGetSessionInfo - Retrieve session information
+  ├── createSession             - Create new session
+
+JobDeleteSession - Session termination
+  ├── deleteSession()           - Delete active session
+  └── closeConnection           - Close session connection
+
+JobExtendSession / JobExtendSessionPeriodic - Session renewal
+
+JobApplyDynamicUpdates - Apply game configuration updates after login
+
+================================================================================
+4. MOBILE USER / ACCESS TOKEN SYSTEM
+================================================================================
+
+| Component | Purpose |
+|-----------|---------|
+| jobGetAccessTokenMobileUsersLogin | Get access token from Ubi Mobile cloud |
+| MobileUserTokenData | Token data structure for mobile users |
+| buildGUID | GUID generation for token identification |
+| PlayerCredentials | Authentication credentials object |
+| MobileUserInfo | Mobile user information |
+| UbiSessionTicket | Ubisoft session ticket |
+| ssl_generate_session_id | Generate SSL session ID |
+
+Error messages found:
+- "Failed to generate a valid access token"
+- "Failed to load access token from storage"
+- "Failed to save access token in Ubi Mobile Cloud"
+- "Param MobileUserId is invalid"
+- "Error occured while parsing MobileUserInfo data from device storage"
+- "UbiMobile external token is not supported for the current platform"
+
+================================================================================
+5. SESSION MANAGEMENT
+================================================================================
+
+| Component | Purpose |
+|-----------|---------|
+| UbiSessionTicket | Active session ticket from Ubisoft |
+| ssl_generate_session_id | Generate cryptographic session ID |
+| JobExtendSession | Extend active session |
+| JobExtendSessionPeriodic | Periodic session renewal |
+| JobDeleteSession | Delete/terminate session |
+| onActiveSession UbiSessionTicket | Session active callback |
+
+================================================================================
+6. GOOGLE SIGN-IN INTEGRATION
+================================================================================
+
+| Component | Purpose |
+|-----------|---------|
+| GoogleSignInHelper_OnSignIn | Handle Google Sign-In result |
+| GetGoogleSignInHelper | Get sign-in helper instance |
+| ConnectionScreenController.OnTokenUpdated | Token updated callback |
+| AccountType / AccountAgeType | Account type and age classification |
+
+================================================================================
+7. FIREBASE CLOUD MESSAGING
+================================================================================
+
+| Component | Purpose |
+|-----------|---------|
+| FirebaseCloudMessageManager_onTokenUpdated | Handle FCM token updates |
+| Push notification registration | Register for push notifications |
+
+================================================================================
+8. WEBVIEW / NATIVE BRIDGE
+================================================================================
+
+| Component | Purpose |
+|-----------|---------|
+| NativeInterface_injectActivity | Inject activity for web auth flows |
+| CWebViewPluginInterfaceNative_callNativeCallback | WebView to native callback |
+| WebView JavaScript bridge | JavaScript-native communication |
+
+The checktoken endpoint is referenced in the NativeInterface, suggesting
+GrowID token validation may occur through a WebView-based auth flow.
+
+================================================================================
+9. ERROR MESSAGES
+================================================================================
+
+| Error | Meaning |
+|-------|---------|
+| "JobLogin succeeded in" | Login completed successfully |
+| "JobLogin failed because JobPostLogin failed" | Post-login processing failed |
+| "JobLogin failed because JobGetSessionInfo failed" | Session info retrieval failed |
+| "Failed to generate a valid access token" | Token generation failed |
+| "Failed to load access token from storage" | Stored token not found |
+| "Failed to save access token in Ubi Mobile Cloud" | Cloud token save failed |
+| "PlayerCredentials couldn't be retrieved. Session is not extended" | Session extension failed |
+| "JobGetSessionInfo failed, server could not find an attached roaming profile" | No roaming profile |
+
+================================================================================
+10. AUTH FLOW SUMMARY
+================================================================================
+
+Step 1: App launches, checks for existing session (UbiSessionTicket)
+Step 2: If no session, initiate login via /player/login/dashboard
+Step 3: Google Sign-In helper authenticates user (if using Google)
+Step 4: JobLogin performs authentication with PlayerCredentials
+Step 5: JobGetSessionInfo retrieves session information
+Step 6: JobPostLogin updates mobile user info and applies updates
+Step 7: GrowID token validated via player/growid/checktoken
+Step 8: Age estimation via /player/age-estimate/initiate/in-game/?token={}
+Step 9: Session established with UbiSessionTicket
+Step 10: Periodic session extension via JobExtendSessionPeriodic
+
+================================================================================
+END OF FILE
+================================================================================
