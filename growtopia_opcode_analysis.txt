@@ -1,0 +1,121 @@
+================================================================================
+GROWTOPIA 5.63 - PACKET OPCODE ANALYSIS
+================================================================================
+Source: libgrowtopia.so (ARM64, stripped)
+Method: Manual disassembly of registration function at 0x10c9a80 using objdump
+
+================================================================================
+1. PACKET REGISTRATION DESCRIPTOR PATTERN
+================================================================================
+
+The registration function (0x10c9a80) creates descriptors for each packet type.
+Each descriptor is allocated via malloc(32) or malloc(40) and contains:
+- Offset 0x00: 32 bytes - packet name string (copied from .rodata)
+- Offset 0x0D: 16 bytes - string continuation (overlapping)
+- Offset 0x1D: 8 bytes - additional data pointer
+- Offset 0x1F: 1 byte - flag/category
+- Offset 0x20: 2 bytes - magic/type identifier
+- Numeric values stored on stack at specific offsets
+
+Numeric values are set via mov instructions and stored via str instructions
+at various stack offsets (e.g., [sp, #0xc8], [sp, #0xe8], etc.)
+
+================================================================================
+2. STRING ADDRESS -> NUMERIC VALUE MAPPINGS (from disassembly)
+================================================================================
+
+Packet Name String Address -> Numeric Value(s) -> Stack Offset(s)
+------------------------------------------------------------------------
+0x70e9aa (SEND_MAP_DATA)       -> 5          -> [sp, #0xc8]
+0x721197                        -> 6          -> [sp, #0xe8]
+0x778bf9                        -> 7          -> [sp, #0x108]
+0x701f66                        -> 11         -> [sp, #0x128]
+0x74dc52                        -> 44         -> [sp, #0x148]
+0x6dc76e (APP_CHECK_RESPONSE)   -> 25         -> [sp, #0x2e8]
+0x772ace (APP_INTEGRITY_FAIL)   -> 26         -> [sp, #0x308]
+0x6fb90d (GOT_PUNCHED)         -> 27, 24    -> [sp, #0x2c8]
+0x70e9c8 (PING_REQUEST)        -> 23, 33    -> [sp, #0x2a8]
+0x792165 (PING_REPLY)          -> 22, 33    -> [sp, #0x288]
+0x792149                        -> 20         -> [sp, #0x268]
+0x70e9e5 (DISCONNECT)          -> 33         -> [sp, #0x328]
+0x74df5c                        -> 24         -> [sp, #0x2c8]
+0x714a43                        -> 21         -> [sp, #0x268]
+0x77fa4c                        -> 18         -> [sp, #0x3a8]
+0x778c50                        -> 33, 19    -> [sp, #0x228]
+0x75a4c6                        -> 29         -> [sp, #0x468]
+0x727813                        -> 30         -> [sp, #0x388]
+0x740cb7                        -> 27         -> [sp, #0x488]
+0x7347c6                        -> 42, 26, 34 -> [sp, #0x408]
+0x792180                        -> 27, 24    -> [sp, #0x308]
+0x785a46                        -> 27, 24    -> [sp, #0x328]
+0x72782c                        -> 33, 26    -> [sp, #0x448]
+
+NOTE: Multiple values per descriptor suggest these are NOT unique opcodes.
+The values may be category IDs, size hints, flags, or metadata fields.
+
+================================================================================
+3. MAGIC VALUES FOUND
+================================================================================
+
+Magic 16-bit values stored at descriptor offset 0x20:
+  0x4555 ('UE') - appears with some descriptors
+  0x5453 ('CS') - appears with some descriptors (endian-swapped 'SC'?)
+  0x4c49 ('IL') - appears with some descriptors (endian-swapped 'LI'?)
+  0x4546 ('EH') - appears with some descriptors
+  0x4554 ('TE') - appears with some descriptors
+  0x5443 ('CS') - appears with some descriptors
+  0x4553 ('ES') - appears with some descriptors
+
+These magic values may be part of a header format or type identifier.
+
+================================================================================
+4. VALUES APPEARING IN CMP INSTRUCTIONS
+================================================================================
+
+Value 0x21 (33): appears 152 times in cmp instructions
+Value 0x22 (34): appears 126 times in cmp instructions
+Value 0x17 (23): appears 14 times
+Value 0x16 (22): appears 12 times
+Value 0x15 (21): appears 10 times
+Value 0x13 (19): appears 8 times
+Value 0x18 (24): appears 6 times
+Value 0x1e (30): appears 4 times
+Value 0x14 (20): appears 4 times
+Value 0x20 (32): appears 3 times
+Value 0x26 (38): appears 3 times
+Value 0x27 (39): appears 3 times
+
+The high frequency of 0x21 and 0x22 suggests they are NOT unique opcodes.
+They likely represent common categories, default cases, or size thresholds.
+
+================================================================================
+5. CONCLUSION
+================================================================================
+
+The exact opcode numbers for each NET_GAME_PACKET_* type CANNOT be determined
+from string analysis alone using objdump on a stripped ARM64 binary.
+
+Key findings:
+1. 42 packet types exist with string names
+2. The registration function creates descriptors with string names + numeric values
+3. Many packets share the same numeric value (0x21=33, 0x22=34, etc.)
+4. The numeric values are likely a mix of opcodes, categories, and metadata
+5. The dispatch mechanism uses function pointer tables indexed by some value
+
+To extract exact opcode numbers:
+- Use Ghidra or IDA Pro to decompile the registration function
+- Trace the descriptor structure layout
+- Find the dispatch function that uses the opcode to look up handlers
+- Map each opcode to its packet type
+
+Recommended approach:
+1. Load libgrowtopia.so in Ghidra
+2. Find the registration function at offset 0x10c9a80
+3. Decompile it to understand the descriptor structure
+4. Find where descriptors are stored (global array/map)
+5. Find the dispatch function that uses the opcode field
+6. Map each opcode to its packet name
+
+================================================================================
+END OF FILE
+================================================================================
